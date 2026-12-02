@@ -1,0 +1,11 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+[build]
+builder = "dockerfile"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+startCommand = "krmaazha-binance-mcp-gateway"
+healthcheckPath = "/health"
+healthcheckTimeout = 100
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10

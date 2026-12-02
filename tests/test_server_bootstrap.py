@@ -1,0 +1,20 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+from unittest.mock import patch
+
+import pytest
+
+from krmaazha_binance_mcp.guard import GuardError
+
+
+def test_server_bootstrap_aborts_if_read_key_has_trade(monkeypatch):
+    env = {"BINANCE_ENV": "mainnet", "BINANCE_READ_API_KEY": "k", "BINANCE_READ_API_SECRET": "s"}
+    with patch("krmaazha_binance_mcp.runtime.make_client") as mc:
+        client = mc.return_value
+        client.get_account_api_permissions.return_value = {
+            "enableSpotAndMarginTrading": True, "enableWithdrawals": False,
+            "permitsUniversalTransfer": False, "enableInternalTransfer": False,
+            "enableMargin": False, "enableFutures": False,
+            "enablePortfolioMarginTrading": False, "ipRestrict": True}
+        from krmaazha_binance_mcp.server import bootstrap
+        with pytest.raises(GuardError):
+            bootstrap(env)
